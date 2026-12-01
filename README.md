@@ -6,7 +6,8 @@ Juego arcade de supervivencia espacial en 2D desarrollado con **Python** y **Pyg
 
 ## 🎥 Gameplay de demostración
 
-https://github.com/javiierr2007/pygame-javier/raw/main/demostraci%C3%B3n_juego.mp4
+https://github.com/user-attachments/assets/3e20b365-d159-41f1-bce7-46183b7bcb6c
+
 
 
 ---
