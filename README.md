@@ -1,150 +1,109 @@
-# 🎮 Proyecto Pygame - Juego de Supervivencia 2D
+# 🚀 Space Survival Invader - Proyecto Pygame
 
-Juego de supervivencia en 2D hecho con **Python** y **Pygame** en el que dos jugadores deben esquivar obstáculos que caen desde la parte superior de la pantalla. Incluye 9 retos implementados: límites de pantalla, obstáculos aleatorios, colisiones, pausa, reinicio, cronómetro, dificultad progresiva, cambio de velocidad y récord de puntuación.
+Juego arcade de supervivencia espacial en 2D desarrollado con **Python** y **Pygame** para **1 o 2 jugadores en local**. El proyecto parte de un juego base de esquivar obstáculos con 9 retos iniciales y amplía la experiencia con mecánicas completas estilo *Space Invaders*: disparos de jugadores, meteoritos giratorios que se parten, naves enemigas que disparan, fondo espacial en movimiento, efectos de sonido y un sistema de **4 niveles desbloqueables**.
 
-https://github.com/javiierr2007/pygame-javier/blob/main/demostraci%C3%B3n_juego.mp4
+---
 
-## ▶️ Cómo ejecutar el juego
+## 🎥 Gameplay de demostración
 
-python game.py
+https://github.com/javiierr2007/pygame-javier/raw/main/demostraci%C3%B3n_juego.mp4
 
-## 🕹️ Controles
 
-| Acción | Jugador 1 (Azul) | Jugador 2 (Verde) |
-| Mover arriba | Flecha arriba | `W` |
-| Mover abajo | Flecha abajo | `S` |
-| Mover izquierda | Flecha izquierda | `A` |
-| Mover derecha | Flecha derecha | `D` |
+---
 
-| Acción general | Tecla |
-| Pausar / Reanudar | `ESC` |
-| Reiniciar (en Game Over) | `R` |
+> **Sobre los efectos de sonido:** Si creas una carpeta llamada `sounds/` junto a `game.py` y colocas dentro los archivos `shoot.wav`, `explosion.wav` y `damage.wav`, el juego los reproducirá automáticamente. Si no existen, el programa lo detecta de forma segura y sigue funcionando sin ningún error.
+
+---
+
+## 🕹️ Controles del juego
+
+### Controles de los jugadores
+| Acción | Jugador 1 (Nave Azul) | Jugador 2 (Nave Verde) |
+| :--- | :---: | :---: |
+| Mover arriba | Flecha `ARRIBA` | `W` |
+| Mover abajo | Flecha `ABAJO` | `S` |
+| Mover izquierda | Flecha `IZQUIERDA` | `A` |
+| Mover derecha | Flecha `DERECHA` | `D` |
+| Disparar láser | `ESPACIO` | `F` |
+
+### Controles generales y de menú
+| Acción | Tecla |
+| :--- | :---: |
+| Elegir nivel en el menú inicial | Flechas `ARRIBA` / `ABAJO` o teclas `1`–`4` |
+| Iniciar nivel / Pasar al siguiente nivel | `ENTER` o `ESPACIO` |
+| Pausar / Reanudar partida | `ESC` |
+| Reintentar nivel actual (en Game Over) | `R` |
+| Volver al menú principal (en Game Over / Nivel superado) | `ESC` |
 | Subir velocidad del Jugador 1 | `M` |
 | Bajar velocidad del Jugador 1 | `N` |
 
-## 📖 Explicación completa del código
+---
 
-### 1. Importaciones
+## 📂 Estructura de archivos del proyecto
 
-- `import pygame`: Nos da todas las herramientas para crear ventanas, dibujar gráficos, detectar teclas, reproducir sonidos, etc.
-- `import random`: Para poder generar números aleatorios.
+El código está dividido en 4 archivos de Python organizados y comentados en inglés utilizando comandos sencillos de Pygame:
 
-### 2. Inicialización de Pygame
+- **`game.py`**: Archivo principal. Contiene el bucle del juego a 60 FPS, el menú inicial de selección de niveles, los estados del juego (`menu`, `playing`, `level_clear`, `game_over`, `victory`), el HUD en pantalla, la detección de colisiones y el cronómetro de supervivencia de 1 minuto y 30 segundos.
+- **`entities.py`**: Define las clases de los sprites del juego (`Player`, `PlayerBullet`, `Meteorite`, `EnemyShip` y `EnemyBullet`), incluyendo el dibujo de las naves espaciales, la rotación de los meteoritos, su división al recibir disparos y las máscaras de colisión.
+- **`levels.py`**: Contiene la configuración de dificultad y colores de los **4 niveles** (`LEVELS`), la clase `ScrollingBackground` para el fondo espacial en movimiento y las funciones `load_unlocked_level()` y `save_unlocked_level()` para guardar el progreso en `progress.json`.
+- **`sound_fx.py`**: Implementa la clase `SoundManager`, encargada de inicializar `pygame.mixer` y cargar y reproducir de forma segura los efectos de sonido.
 
-- `pygame.init()`: Arranca todos los módulos internos de Pygame. Es obligatorio llamarlo antes de usar cualquier función de Pygame. Sin esta línea, nada funcionaría.
+---
 
-### 3. Configuración de pantalla
+## 📖 Explicación detallada de cada funcionalidad
 
-- `SCREEN_WIDTH = 800` y `SCREEN_HEIGHT = 600`: Definimos el ancho y alto de la ventana del juego en píxeles. Usamos nombres en mayúsculas porque son constantes.
-- `pygame.display.set_mode((800, 600))`: Crea la ventana del juego con las dimensiones indicadas. La variable screen es donde dibujaremos todo.
-- `pygame.display.set_caption(...)`: Pone el título que aparece en la barra superior de la ventana.
+### 1. Background de juego (`levels.py` y `game.py`)
+Cada uno de los 4 niveles cuenta con su propia ambientación espacial definida en el diccionario `LEVELS` dentro de `levels.py`:
+- **Nivel 1 (*Outer Belt*):** Espacio azul oscuro con estrellas azuladas.
+- **Nivel 2 (*Crimson Nebula*):** Nebulosa rojiza/carmesí.
+- **Nivel 3 (*Emerald Sector*):** Sector espacial verde esmeralda.
+- **Nivel 4 (*Solar Core*):** Núcleo solar en tonos cálidos ámbar.
 
-### 4. Definición de colores
+### 2. Jugador dispara y destruye meteoritos para conseguir puntos extras (`entities.py` y `game.py`)
+- Ambos jugadores controlan una nave espacial dibujada mediante polígonos (`pygame.draw.polygon`) con alas, fuselaje, cabina y propulsor.
+- El **Jugador 1** dispara con `ESPACIO` y el **Jugador 2** con `F`. Ambos cuentan con un *cooldown* de `260 ms` entre disparos.
+- Al impactar un disparo contra un meteorito, este se destruye y suma puntos extras al marcador según su tamaño (`+5` puntos el grande, `+10` el mediano y `+15` el pequeño). Destruir una nave enemiga suma `+20` puntos extras.
 
-| Variable | Color | Valores RGB | Se usa para |
-| `WHITE` | Blanco | (255, 255, 255) | Fondo de la pantalla |
-| `BLACK` | Negro | (0, 0, 0) | Texto de puntuación y tiempo |
-| `RED` | Rojo | (255, 0, 0) | Obstáculos y texto de Game Over/Pausa |
-| `BLUE` | Azul | (0, 0, 255) | Jugador 1 y texto de su velocidad |
-| `GREEN` | Verde | (0, 255, 0) | Jugador 2 |
+### 3. Sonidos: Disparo, explosión de meteorito y daño (`sound_fx.py`)
+La clase `SoundManager` gestiona los tres efectos de sonido solicitados mediante `pygame.mixer.Sound`:
+- **Disparo (`shoot.wav`):** Suena cada vez que cualquiera de los dos jugadores dispara un láser.
+- **Explosión de meteorito (`explosion.wav`):** Suena cuando un proyectil impacta y destruye o parte un meteorito o una nave enemiga.
+- **Daño (`damage.wav`):** Suena cuando una nave jugadora recibe un impacto que provoca *Game Over* o cuando se intenta seleccionar en el menú un nivel bloqueado.
 
-### 5. Fuente y reloj
+### 4. Meteoritos que giran y colisiones precisas (`entities.py` y `game.py`)
+- Cada instancia de `Meteorite` se dibuja sobre una superficie transparente (`pygame.SRCALPHA`) y gira continuamente en cada fotograma mediante `pygame.transform.rotate(self.base_image, self.angle)`.
+- Para evitar colisiones falsas con las esquinas vacías de las imágenes rotadas, cada sprite actualiza su máscara de píxeles con `pygame.mask.from_surface(self.image)` y todos los choques se comprueban con `pygame.sprite.collide_mask`.
 
-- `pygame.font.SysFont(None, 36)`: Crea un objeto de fuente para escribir texto en pantalla. None significa que usa la fuente por defecto del sistema. 36 es el tamaño en píxeles.
-- `pygame.time.Clock()`: Crea un reloj que usaremos para controlar la velocidad del juego (los FPS, fotogramas por segundo). Sin esto, el juego iría demasiado rápido o diferente según el ordenador.
+### 5. Meteoritos que se parten (`entities.py` y `game.py`)
+- Los meteoritos tienen 3 niveles de tamaño (`tier`):
+  - **`tier = 3` (Grande):** Al recibir un disparo, llama al método `split()` y se parte en **2 meteoritos medianos** (`tier = 2`) que salen separados hacia la izquierda y hacia la derecha.
+  - **`tier = 2` (Mediano):** Al recibir un disparo, se parte en **2 meteoritos pequeños** (`tier = 1`).
+  - **`tier = 1` (Pequeño):** Al recibir un disparo, se destruye por completo.
 
-### 6. Clase Player (Jugador)
+### 6. Naves enemigas que disparan (`entities.py` y `game.py`)
+- La clase `EnemyShip` aparece periódicamente en la parte superior de la pantalla según la frecuencia de cada nivel (`enemy_spawn_ms`).
+- Desciende hasta su altura de patrulla, se mueve horizontalmente rebotando en los bordes izquierdo y derecho y dispara proyectiles rojos (`EnemyBullet`) hacia abajo mediante `try_shoot()`.
 
-- `class Player(pygame.sprite.Sprite)`: Creamos la clase Player que hereda de Sprite. Esto nos permite usar funciones automáticas de Pygame como .draw(), .update(), detección de colisiones, etc.
-- `def __init__(self, x, y, color)`: Es el constructor, la función que se ejecuta automáticamente al crear un jugador. Recibe la posición inicial (x, y) y el color.
-- `super().__init__()`: Llama al constructor de la clase padre (Sprite) para que se inicialice correctamente.
-- `self.image = pygame.Surface((40, 40))`: Crea un cuadrado de 40×40 píxeles como la "imagen" del jugador.
-- self.image.fill(color): Rellena ese cuadrado con el color que le pasamos.
-- `self.rect = self.image.get_rect()`: Obtiene el rectángulo que rodea la imagen. Este rectángulo es lo que Pygame usa para posicionar al jugador y detectar colisiones.
-- `self.rect.x = x` y `self.rect.y = y`: Colocamos el rectángulo en la posición inicial.
-- `self.speed = 5`: La velocidad de movimiento del jugador.
+### 7. Fondo en movimiento (`levels.py`)
+- La clase `ScrollingBackground` genera 80 estrellas con distintas posiciones y tamaños.
+- En cada fotograma activo (`update()`), todas las estrellas bajan a la velocidad del nivel (`scroll_speed`) y reaparecen en la parte superior al salir por abajo, creando sensación de movimiento continuo por el espacio (y deteniéndose cuando el juego está en pausa).
 
-#### Método `update` del jugador:
+### 8. Funcionalidad opcional: 4 niveles, 1 min 30 seg y menú con bloqueo (`levels.py` y `game.py`)
+- **4 niveles progresivos:** Configurados del 1 al 4 en `LEVELS`, aumentando la velocidad de los meteoritos, la frecuencia de aparición y la cadencia de disparo de las naves enemigas.
+- **Superar nivel tras 1 minuto y 30 segundos (`01:30`):** La constante `LEVEL_DURATION_SECONDS = 90` controla el tiempo activo de supervivencia (descontando el tiempo pausado con `ESC`). Al llegar a `01:30`, el nivel se da por superado (`level_clear`).
+- **Menú inicial y desbloqueo secuencial:** Al abrir `game.py` aparece un menú con los 4 niveles. Solo se puede acceder al Nivel 1 al principio; al completar cada nivel se desbloquea el siguiente y el avance se guarda en `progress.json`.
 
-- `keys`: Es un diccionario con todas las teclas del teclado. Si una tecla está pulsada, su valor es True.
-- `Movimiento`: Si la tecla de la izquierda está pulsada, restamos speed a la posición X (se mueve a la izquierda). Si es la derecha, sumamos. Arriba resta Y, abajo suma Y. (En Pygame, el eje Y va de arriba a abajo: Y=0 es arriba, Y=600 es abajo.)
-- `Límites (RETO 1)`: Después de mover, comprobamos que el jugador no se haya salido de la pantalla. Si se sale por la izquierda (left < 0), lo ponemos en el borde izquierdo. Y así con los cuatro lados.
+---
 
-### 7. Clase Obstacle (Obstáculo)
+## ✅ Retos base incluidos del proyecto anterior
 
-- `size = random.randint(20, 70)` (RETO 2): Genera un tamaño aleatorio entre 20 y 70 píxeles. Cada obstáculo será de un tamaño diferente.
-- `self.image = pygame.Surface((size, size))`: Crea un cuadrado rojo del tamaño aleatorio.
-- `self.rect.x = random.randint(0, SCREEN_WIDTH - size)`: Posición horizontal aleatoria. Restamos size al ancho para que nunca aparezca cortado por el borde derecho.
-- `self.rect.y = -size`: Empieza justo encima de la pantalla (posición negativa), para que parezca que "entra" cayendo.
-- `self.speed_y = random.randint(3, 7)`: Velocidad de caída aleatoria entre 3 y 7 píxeles por fotograma.
-
-#### Método `update` del obstáculo:
-
-- `self.rect.y += self.speed_y`: Mueve el obstáculo hacia abajo sumando su velocidad a la posición Y.
-- `self.kill()`: Si el obstáculo ha salido completamente por debajo de la pantalla, se elimina del juego. Esto es importante para no gastar memoria con obstáculos invisibles.
-
-### 8. Variables del juego
-
-- `player1` y `player2`: Creamos los dos jugadores. El Jugador 1 es azul y empieza en (300, 500). El Jugador 2 es verde y empieza en (500, 500).
-- `all_sprites`: Es un grupo de sprites. Un grupo permite dibujar y actualizar muchos objetos a la vez con una sola línea. Metemos ambos jugadores aquí.
-- `obstacles`: Otro grupo, solo para los obstáculos. Lo usamos para detectar colisiones.
-- `SPAWN_OBSTACLE = pygame.USEREVENT + 1`: Creamos un evento personalizado. Pygame tiene eventos como "tecla pulsada" o "ratón movido", pero aquí inventamos el nuestro: un evento que se dispara periódicamente para crear obstáculos.
-- `obstacle_spawn_time = 1000`: Cada 1000 milisegundos (1 segundo) aparece un obstáculo nuevo.
-- `pygame.time.set_timer(SPAWN_OBSTACLE, 1000)`: Le decimos a Pygame que dispare el evento SPAWN_OBSTACLE cada 1000 ms.
-- `score = 0`: Puntuación actual (cuenta cuántos obstáculos han aparecido).
-- `high_score = 0`(RETO 9): Récord de puntuación. Se mantiene aunque reinicies la partida.
-- `start_ticks`: Guarda el momento exacto en que empezó la partida, para calcular el tiempo de supervivencia.
-- `game_over = False`: Indica si el juego ha terminado (algún jugador fue golpeado).
-- `paused = False`(RETO 4): Indica si el juego está en pausa.
-
-### 9. Bucle principal del juego
-#### 9.1 — Gestión de eventos
-- `while running`: El bucle se repite mientras running sea True.
-- `pygame.event.get()`: Recoge todos los eventos que han ocurrido desde el último fotograma.
-- `pygame.QUIT`: Si el usuario cierra la ventana (clic en la X), ponemos running = False para salir del bucle.
-
-#### 9.2 — Pausa con ESC (RETO 4)
-
-- `pygame.KEYDOWN`: Se activa cuando el usuario pulsa una tecla (solo una vez, no continuamente).
-- Si se pulsa `ESC`, alternamos el valor de `paused`: si estaba en pausa, la quitamos; si no estaba, la ponemos.
-
-#### 9.3 — Reiniciar partida con R (RETO 5)
-- Solo funciona si el juego ha terminado (game_over == True) y se pulsa la tecla R.
-- Resetea todo: puntuación a 0, quita el game over, reinicia el cronómetro, elimina todos los obstáculos del grupo, pone a los jugadores en su posición inicial, restaura la velocidad del Jugador 1 a 5 y vuelve a poner el intervalo de spawn a 1 segundo.
-
-#### 9.4 — Cambiar velocidad con M/N (RETO 8)
-
-- `M` sube la velocidad del Jugador 1 en 1 (máximo 12).
-- `N` baja la velocidad del Jugador 1 en 1 (mínimo 2).
-- Solo funciona si el juego NO ha terminado.
-
-#### 9.5 — Spawn de obstáculos y dificultad (RETO 7)
-- Cada vez que se dispara el evento SPAWN_OBSTACLE, se crea un nuevo obstáculo y se suma 1 al score.
-- Dificultad progresiva (RETO 7): Cada 10 puntos (score % 10 == 0), reducimos el tiempo entre obstáculos en 50 ms. Pero nunca baja de 150 ms para que no sea imposible.
-
-#### 9.6 — Lógica del juego (movimiento, colisiones, cronómetro)
-
-- `pygame.key.get_pressed()`: Devuelve un diccionario con el estado de todas las teclas. A diferencia de KEYDOWN (que se activa una vez), esto detecta si la tecla sigue pulsada, lo que permite movimiento continuo y fluido.
-- `player1.update(...)`: Mueve al Jugador 1 según las flechas del teclado.
-- `player2.update(...)`: Mueve al Jugador 2 según las teclas WASD.
-- `obstacles.update()`: Mueve todos los obstáculos hacia abajo.
-- Colisiones (RETO 3): Recorremos todos los obstáculos y comprobamos si el rectángulo de algún jugador se solapa con el de un obstáculo usando `colliderect()`. Si colisionan, el juego termina.
-- Récord (RETO 9): Al terminar, si el score actual supera el récord, lo actualizamos.
-- Cronómetro (RETO 6): Calculamos los segundos de supervivencia restando el tick actual menos el tick de inicio y dividiendo entre 1000 (de milisegundos a segundos). // es la división entera (sin decimales).
-
-#### 9.7 — Dibujado en pantalla
-
-- `screen.fill(WHITE)`: Borra todo lo anterior pintando la pantalla de blanco. Esto se hace cada fotograma para evitar que los dibujos anteriores se "acumulen".
-- `all_sprites.draw(screen)`: Dibuja todos los sprites (jugadores y obstáculos) en la pantalla.
-- En pausa**: Se dibujan los sprites (congelados) y se muestra el texto "PAUSE".
-- `font.render(...)`: Convierte un texto en una imagen que se puede dibujar. El True activa el anti-aliasing (bordes suaves). El tercer parámetro es el color.
-- `screen.blit(imagen, (x, y))`: "Pega" una imagen en la pantalla en las coordenadas indicadas. Así se muestran los textos.
-- En Game Over**: Se muestra el mensaje "GAME OVER - Press 'R' to Restart" en rojo centrado en pantalla.
-- `pygame.display.flip()`: Actualiza la pantalla. Todo lo que hemos dibujado con blit o draw no se ve hasta que llamamos a flip(). Pygame usa un sistema de doble búfer: dibujamos en un búfer invisible y luego lo mostramos de golpe.
-- `clock.tick(60)`: Limita el juego a 60 FPS (fotogramas por segundo). Esto hace que el juego vaya a la misma velocidad en todos los ordenadores.
-
-#### 9.8 — Cierre del juego
-
-pygame.quit()
-
-- Cuando salimos del bucle `while`, esta línea cierra Pygame correctamente y libera los recursos.
+Además de todas las novedades de *Space Invaders*, el juego mantiene los 9 retos originales integrados:
+1. **Límites de pantalla:** Ningún jugador puede salirse por los bordes de la ventana (`800x600`).
+2. **Obstáculos de tamaño variable:** Meteoritos de distintos tamaños y velocidades.
+3. **Detección de colisiones:** Cualquier impacto de Jugador 1 o Jugador 2 con meteoritos, naves enemigas o disparos enemigos termina la partida.
+4. **Pausa con `ESC`:** Congela el movimiento, los disparos, el fondo y el cronómetro de supervivencia.
+5. **Reinicio rápido con `R`:** Permite volver a intentar el nivel actual tras un *Game Over*.
+6. **Cronómetro en tiempo real:** Muestra el tiempo sobrevivido y el tiempo restante para completar el nivel.
+7. **Dificultad progresiva dentro del nivel:** Cada 10 puntos se reduce el tiempo de aparición de meteoritos hasta un límite mínimo.
+8. **Ajuste de velocidad de P1 (`M` / `N`):** Permite subir o bajar la velocidad de la nave azul entre 2 y 12 tanto jugando como en pausa.
+9. **Récord de puntuación (`High Score`):** Conserva la máxima puntuación obtenida durante la sesión.
